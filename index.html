@@ -202,6 +202,16 @@ if ("serviceWorker" in navigator) {
     const checkResult = document.getElementById("checkResult");
 
     let currentExercise = null;
+let totalCorrect = 0;
+let totalChecked = 0;
+function updateScore() {
+  const scoreText = document.getElementById("scoreText");
+  if (scoreText) {
+    scoreText.textContent =
+      totalCorrect + " bonne(s) réponse(s) sur " +
+      totalChecked + " exercice(s) corrigé(s).";
+  }
+
 
     function setBusy(button, busy, label) {
       button.disabled = busy;
@@ -321,10 +331,18 @@ if ("serviceWorker" in navigator) {
           exercise_id: currentExercise.id,
           answer: numericAnswer
         });
+        
         checkResult.replaceChildren();
-        checkResult.className = "result " + (result.correct ? "good" : "bad");
-        addText(checkResult, "h3", "", result.correct ? "✓ Bravo, bonne réponse !" : "✗ Ce n’est pas encore exact.");
-        if (result.expected_answer !== undefined) {
+
+totalChecked++;
+if (result.correct) {
+  totalCorrect++;
+}
+updateScore();
+
+checkResult.className = "result " + (result.correct ? "good" : "bad");
+addText(checkResult, "h3", "", result.correct ? "✓ Bravo, bonne réponse !" : "✗ Ce n’est pas encore exact.");
+if (result.expected_answer !== undefined) {
           addText(checkResult, "div", "", "Réponse attendue : " + result.expected_answer + (result.unit ? " " + result.unit : ""));
         }
         if (result.explanation) addText(checkResult, "div", "explanation", result.explanation);
