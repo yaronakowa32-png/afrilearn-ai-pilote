@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c52">
+  <title>AfriLearn AI — Physique-Chimie</title>
+  <style>
+    :root {
+      --navy: #102c52;
+      --blue: #1d5da8;
+      --blue2: #2d78c8;
+      --gold: #f2b84b;
+      --ink: #172b43;
+      --muted: #65758a;
+      --paper: #f3f7fc;
+      --line: #e2eaf3;
+      --green: #177245;
+      --red: #b33b3b;
+      --white: #ffffff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eaf2fb 0, var(--paper) 300px);
+      min-height: 100vh;
+    }
+    .top {
+      background: var(--navy);
+      color: white;
+      padding: 22px 18px 30px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+    .top-inner, main { width: min(720px, 100%); margin: 0 auto; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .mark {
+      height: 46px; width: 46px; border-radius: 15px;
+      display:grid; place-items:center; color:var(--navy);
+      background:var(--gold); font-weight:900; font-size:20px;
+      box-shadow: 0 5px 14px #07182d55;
+    }
+    h1 { margin:0; font-size:21px; letter-spacing:.1px; }
+    .tagline { margin:4px 0 0; color:#c7d9ee; font-size:13px; }
+    .hero { margin-top:23px; }
+    .hero h2 { font-size:23px; line-height:1.2; margin:0 0 7px; }
+    .hero p { margin:0; color:#d6e4f3; font-size:14px; line-height:1.5; }
+    main { padding: 18px 15px 36px; }
+    .card {
+      background:var(--white); border:1px solid var(--line);
+      border-radius:20px; padding:18px; margin:0 0 15px;
+      box-shadow:0 7px 22px #17395e0d;
+    }
+    .section-title { display:flex; align-items:center; gap:9px; margin:0 0 15px; font-size:17px; }
+    .num {
+      display:grid; place-items:center; height:27px; width:27px;
+      background:#e8f1fb; color:var(--blue); border-radius:9px;
+      font-size:13px; font-weight:800;
+    }
+    label { display:block; font-weight:700; font-size:13px; margin:0 0 7px; }
+    select, input {
+      width:100%; border:1px solid #cfdae7; border-radius:12px;
+      background:#fff; color:var(--ink); padding:13px 12px;
+      font:inherit; font-size:15px; outline:none;
+    }
+    select:focus, input:focus { border-color:var(--blue2); box-shadow:0 0 0 3px #2d78c81c; }
+    .fields { display:grid; grid-template-columns:1.3fr 1fr; gap:12px; }
+    .field { margin-bottom:13px; }
+    button {
+      width:100%; border:0; border-radius:13px; padding:14px 16px;
+      background:var(--blue); color:#fff; font:inherit; font-size:15px;
+      font-weight:800; cursor:pointer; min-height:48px;
+      box-shadow:0 5px 12px #1d5da82b;
+    }
+    button:disabled { opacity:.58; cursor:wait; }
+    button.secondary { background:#eaf2fb; color:var(--blue); box-shadow:none; border:1px solid #d6e4f3; }
+    .status { color:var(--muted); font-size:13px; line-height:1.45; margin:11px 2px 0; min-height:18px; }
+    .exercise-question { font-size:16px; line-height:1.6; margin:2px 0 14px; white-space:pre-wrap; }
+    .given-list { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+    .given {
+      background:#f1f6fc; border:1px solid #e0eaf5; padding:8px 10px;
+      border-radius:11px; font-size:12px; color:#425a73;
+    }
+    .given strong { color:var(--navy); }
+    .hint {
+      background:#fff8e9; border:1px solid #f6e6c4; color:#76551c;
+      border-radius:12px; padding:11px 12px; font-size:13px; line-height:1.5;
+      margin:0 0 15px;
+    }
+    .result {
+      border-radius:14px; padding:13px 14px; margin-top:13px;
+      font-size:14px; line-height:1.55; border:1px solid var(--line);
+      background:#f7f9fc;
+    }
+    .result.good { background:#edf8f1; border-color:#c9ead5; color:#155d39; }
+    .result.bad { background:#fff2f0; border-color:#f1d2cc; color:#8c3029; }
+    .result h3 { font-size:15px; margin:0 0 5px; }
+    .explanation { white-space:pre-wrap; margin-top:8px; }
+    .empty { text-align:center; color:var(--muted); padding:15px 8px; font-size:14px; line-height:1.5; }
+    .footer { text-align:center; color:#7d8da1; font-size:12px; padding:8px 8px 18px; }
+    .hidden { display:none !important; }
+    .spin { display:inline-block; width:14px; height:14px; border:2px solid #ffffff88; border-top-color:#fff; border-radius:50%; animation:rot .8s linear infinite; vertical-align:-2px; margin-right:7px; }
+    @keyframes rot { to { transform:rotate(360deg); } }
+    @media (max-width:420px) {
+      .fields { grid-template-columns:1fr 1fr; }
+      .card { padding:15px; border-radius:17px; }
+      .hero h2 { font-size:21px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <div class="mark">A</div>
+        <div>
+          <h1>AfriLearn AI</h1>
+          <p class="tagline">Apprendre · s’exercer · progresser</p>
+        </div>
+      </div>
+      <div class="hero">
+        <h2>Ton coach de Physique-Chimie</h2>
+        <p>Entraîne-toi à ton rythme avec des exercices adaptés au programme de Troisième.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 class="section-title"><span class="num">1</span> Créer un exercice</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="chapter">Chapitre</label>
+          <select id="chapter">
+            <option value="ohm">Loi d’Ohm</option>
+            <option value="energy">Énergie électrique</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="difficulty">Difficulté</label>
+          <select id="difficulty">
+            <option value="easy">Facile</option>
+            <option value="medium" selected>Moyenne</option>
+            <option value="hard">Difficile</option>
+          </select>
+        </div>
+      </div>
+      <button id="generateBtn" type="button">Créer un exercice</button>
+      <p id="generateStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="exerciseCard">
+      <h2 class="section-title"><span class="num">2</span> Ton exercice</h2>
+      <div id="exerciseContent" class="empty">Ton exercice apparaîtra ici. Appuie sur « Créer un exercice » pour commencer.</div>
+      <div id="answerArea" class="hidden">
+        <div class="field">
+          <label for="answerInput">Ta réponse numérique</label>
+          <input id="answerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Exemple : 21600">
+        </div>
+        <button id="checkBtn" type="button">Corriger ma réponse</button>
+        <div id="checkResult" class="hidden" aria-live="polite"></div>
+      </div>
+    </section>
+    <p class="footer">AfriLearn AI · Pilote Niger · Version 4</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Adresse publique du serveur AfriLearn AI. Aucune clé secrète n'est stockée ici.
+    const API_BASE = "https://afrilearn-ai-pilote.onrender.com";
+
+    const generateBtn = document.getElementById("generateBtn");
+    const checkBtn = document.getElementById("checkBtn");
+    const chapterSelect = document.getElementById("chapter");
+    const difficultySelect = document.getElementById("difficulty");
+    const generateStatus = document.getElementById("generateStatus");
+    const exerciseContent = document.getElementById("exerciseContent");
+    const answerArea = document.getElementById("answerArea");
+    const answerInput = document.getElementById("answerInput");
+    const checkResult = document.getElementById("checkResult");
+
+    let currentExercise = null;
+
+    function setBusy(button, busy, label) {
+      button.disabled = busy;
+      button.innerHTML = busy ? '<span class="spin" aria-hidden="true"></span>' + label : label;
+    }
+
+    async function postJson(path, payload) {
+      const response = await fetch(API_BASE + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const raw = await response.text();
+      let data;
+      try { data = raw ? JSON.parse(raw) : {}; }
+      catch (_) { throw new Error("Le serveur a renvoyé une réponse illisible."); }
+      if (!response.ok) {
+        const detail = data.detail || data.message || ("Erreur HTTP " + response.status);
+        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+      }
+      return data;
+    }
+
+    function addText(parent, tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = value == null ? "" : String(value);
+      parent.appendChild(node);
+      return node;
+    }
+
+    function showError(target, message) {
+      target.className = "result bad";
+      target.textContent = message;
+      target.classList.remove("hidden");
+    }
+
+    function displayExercise(data) {
+      const exercises = Array.isArray(data.exercises) ? data.exercises : [];
+      const exercise = exercises[0];
+      if (!exercise || !exercise.id || !exercise.question) {
+        throw new Error("Le serveur n’a pas fourni un exercice complet. Essaie à nouveau.");
+      }
+      currentExercise = exercise;
+      exerciseContent.replaceChildren();
+      const question = addText(exerciseContent, "p", "exercise-question", exercise.question);
+      question.setAttribute("aria-label", "Énoncé de l’exercice");
+
+      if (Array.isArray(exercise.givens) && exercise.givens.length) {
+        const givens = document.createElement("div");
+        givens.className = "given-list";
+        exercise.givens.forEach(item => {
+          const chip = document.createElement("div");
+          chip.className = "given";
+          const strong = document.createElement("strong");
+          strong.textContent = (item.label || "Donnée") + " : ";
+          chip.appendChild(strong);
+          chip.appendChild(document.createTextNode(String(item.value ?? "") + (item.unit ? " " + item.unit : "")));
+          givens.appendChild(chip);
+        });
+        exerciseContent.appendChild(givens);
+      }
+
+      if (exercise.hint) addText(exerciseContent, "div", "hint", "💡 Indice : " + exercise.hint);
+      if (exercise.unknown_label || exercise.unit) {
+        addText(exerciseContent, "p", "status", "Grandeur recherchée : " +
+          (exercise.unknown_label || "valeur") + (exercise.unit ? " (en " + exercise.unit + ")" : ""));
+      }
+
+      answerArea.classList.remove("hidden");
+      answerInput.value = "";
+      checkResult.className = "hidden";
+      checkResult.textContent = "";
+      answerInput.focus({ preventScroll: true });
+    }
+
+    generateBtn.addEventListener("click", async () => {
+      setBusy(generateBtn, true, "Création en cours…");
+      generateStatus.textContent = "Connexion au serveur. La première réponse peut prendre quelques instants.";
+      checkResult.className = "hidden";
+      answerArea.classList.add("hidden");
+      try {
+        const data = await postJson("/api/generate", {
+          chapter: chapterSelect.value,
+          difficulty: difficultySelect.value,
+          count: 1
+        });
+        displayExercise(data);
+        generateStatus.textContent = "Exercice créé avec succès.";
+      } catch (error) {
+        currentExercise = null;
+        exerciseContent.textContent = "Impossible de créer l’exercice pour le moment.";
+        generateStatus.textContent = error.message + " Vérifie ta connexion Internet puis réessaie.";
+      } finally {
+        setBusy(generateBtn, false, "Créer un exercice");
+      }
+    });
+
+    checkBtn.addEventListener("click", async () => {
+      if (!currentExercise || !currentExercise.id) {
+        showError(checkResult, "Crée d’abord un exercice.");
+        return;
+      }
+      const cleaned = answerInput.value.trim().replace(/\s/g, "").replace(",", ".");
+      const numericAnswer = Number(cleaned);
+      if (!cleaned || !Number.isFinite(numericAnswer)) {
+        showError(checkResult, "Entre une réponse numérique valide, par exemple 21600.");
+        return;
+      }
+
+      setBusy(checkBtn, true, "Correction en cours…");
+      checkResult.className = "status";
+      checkResult.textContent = "Correction de ta réponse…";
+      checkResult.classList.remove("hidden");
+      try {
+        const result = await postJson("/api/check", {
+          exercise_id: currentExercise.id,
+          answer: numericAnswer
+        });
+        checkResult.replaceChildren();
+        checkResult.className = "result " + (result.correct ? "good" : "bad");
+        addText(checkResult, "h3", "", result.correct ? "✓ Bravo, bonne réponse !" : "✗ Ce n’est pas encore exact.");
+        if (result.expected_answer !== undefined) {
+          addText(checkResult, "div", "", "Réponse attendue : " + result.expected_answer + (result.unit ? " " + result.unit : ""));
+        }
+        if (result.explanation) addText(checkResult, "div", "explanation", result.explanation);
+      } catch (error) {
+        showError(checkResult, error.message + " Vérifie ta connexion Internet puis réessaie.");
+      } finally {
+        setBusy(checkBtn, false, "Corriger ma réponse");
+      }
+    });
+
+    // Permet de lancer la correction avec la touche Entrée.
+    answerInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !checkBtn.disabled) checkBtn.click();
+    });
+  </script>
+</body>
+</html>
