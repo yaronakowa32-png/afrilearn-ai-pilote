@@ -177,7 +177,9 @@ Réponds uniquement par un tableau JSON valide, sans Markdown.
 Chaque objet doit contenir :
 - "question" : une consigne claire en français.
 - "unknown" : une seule variable inconnue parmi {info['variables']}.
-- "givens" : un objet contenant exactement les deux autres variables avec des nombres positifs.
+-"givens" : un objet contenant exactement les deux autres variables avec des nombres positifs.
+Pour kinematics, utilise exclusivement les unités m, m/s et s dans la question et dans les données.
+Ne mélange jamais km/h avec m/s, ni heures avec secondes.
 - "hint" : un indice pédagogique bref.
 
 Relation physique à utiliser : {info['formula']}.
@@ -281,6 +283,12 @@ def validate_and_prepare(chapter: str, raw: dict[str, Any]) -> dict[str, Any]:
         "unit": info["units"][unknown],
         "givens": [
             {
+                    if chapter == "kinematics":
+        if key == "v":
+            value = value * 1000 / 3600
+        elif key == "t":
+            value = value * 3600
+        givens[key] = value
                 "label": {
                     "U": "Tension",
                     "R": "Résistance",
