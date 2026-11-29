@@ -197,6 +197,7 @@ if ("serviceWorker" in navigator) {
     let currentExercise = null;
 let totalCorrect = 0;
 let totalChecked = 0;
+
 function updateScore() {
   const scoreText = document.getElementById("scoreText");
   if (scoreText) {
@@ -204,13 +205,12 @@ function updateScore() {
       totalCorrect + " bonne(s) réponse(s) sur " +
       totalChecked + " exercice(s) corrigé(s).";
   }
+}
 
-
-    function setBusy(button, busy, label) {
-      button.disabled = busy;
-      button.innerHTML = busy ? '<span class="spin" aria-hidden="true"></span>' + label : label;
-    }
-
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  button.innerHTML = busy ? '<span class="spin" aria-hidden="true"></span>' + label : label;
+}
     async function postJson(path, payload) {
       const response = await fetch(API_BASE + path, {
         method: "POST",
