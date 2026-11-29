@@ -32,6 +32,18 @@ REQUESTS: dict[str, deque] = defaultdict(deque)
 CHALLENGES: dict[str, dict[str, Any]] = {}
 
 TOPICS = {
+        "kinematics": {
+        "name": "Cinématique du point — mouvement rectiligne uniforme",
+        "variables": ["d", "v", "t"],
+        "units": {"d": "m", "v": "m/s", "t": "s"},
+        "formula": "d = v × t",
+        "rules": {
+            "d": lambda g: g["v"] * g["t"],
+            "v": lambda g: g["d"] / g["t"],
+            "t": lambda g: g["d"] / g["v"]
+        },
+        "description": "la distance d, la vitesse v et la durée t",
+    },
     "ohm": {
         "name": "Conducteurs ohmiques — loi d'Ohm",
         "variables": ["U", "R", "I"],
@@ -59,7 +71,7 @@ TOPICS = {
 }
 
 class GenerateRequest(BaseModel):
-    chapter: str = Field(pattern="^(ohm|power|energy)$")
+    chapter: str = Field(pattern="^(ohm|power|energy|kinematics)$")
     difficulty: str = Field(pattern="^(easy|medium|hard)$")
     count: int = Field(ge=1, le=5)
 
@@ -86,16 +98,37 @@ def number_text(n: float) -> str:
     return f"{n:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
+
 def formula_explanation(chapter: str, unknown: str, givens: dict[str, float], answer: float) -> str:
     info = TOPICS[chapter]
-    labels = {"U": "tension", "R": "résistance", "I": "intensité", "P": "puissance", "E": "énergie", "t": "durée"}
-    if chapter == "ohm":
+
+    labels = {
+        "U": "tension",
+        "R": "résistance",
+        "I": "intensité",
+        "P": "puissance",
+        "E": "énergie",
+        "t": "durée",
+        "d": "distance",
+        "v": "vitesse"
+    }
+
+    if chapter == "kinematics":
+        if unknown == "d":
+            expr = f"d = v × t = {number_text(givens['v'])} × {number_text(givens['t'])}"
+        elif unknown == "v":
+            expr = f"v = d ÷ t = {number_text(givens['d'])} ÷ {number_text(givens['t'])}"
+        else:
+            expr = f"t = d ÷ v = {number_text(givens['d'])} ÷ {number_text(givens['v'])}"
+
+    elif chapter == "ohm":
         if unknown == "U":
             expr = f"U = R × I = {number_text(givens['R'])} × {number_text(givens['I'])}"
         elif unknown == "R":
             expr = f"R = U ÷ I = {number_text(givens['U'])} ÷ {number_text(givens['I'])}"
         else:
             expr = f"I = U ÷ R = {number_text(givens['U'])} ÷ {number_text(givens['R'])}"
+
     elif chapter == "power":
         if unknown == "P":
             expr = f"P = U × I = {number_text(givens['U'])} × {number_text(givens['I'])}"
@@ -103,6 +136,7 @@ def formula_explanation(chapter: str, unknown: str, givens: dict[str, float], an
             expr = f"U = P ÷ I = {number_text(givens['P'])} ÷ {number_text(givens['I'])}"
         else:
             expr = f"I = P ÷ U = {number_text(givens['P'])} ÷ {number_text(givens['U'])}"
+
     else:
         if unknown == "E":
             expr = f"E = P × t = {number_text(givens['P'])} × {number_text(givens['t'])}"
@@ -110,8 +144,9 @@ def formula_explanation(chapter: str, unknown: str, givens: dict[str, float], an
             expr = f"P = E ÷ t = {number_text(givens['E'])} ÷ {number_text(givens['t'])}"
         else:
             expr = f"t = E ÷ P = {number_text(givens['E'])} ÷ {number_text(givens['P'])}"
-    return f"Formule à utiliser : {info['formula']}.\nPour isoler {unknown} ({labels[unknown]}), on obtient : {expr}.\nRésultat : {unknown} = {number_text(answer)} {info['units'][unknown]}."
 
+    return f"Formule à utiliser : {info['formula']}.\nPour isoler {unknown} ({labels[unknown]}), on obtient : {expr}.\nRésultat : {unknown} = {number_text(answer)} {info['units'][unknown]}."
+    
 
 def parse_model_json(text: str) -> Any:
     text = text.strip()
@@ -119,41 +154,77 @@ def parse_model_json(text: str) -> Any:
     return json.loads(text)
 
 
+
 async def call_gemini(chapter: str, difficulty: str, count: int) -> list[dict[str, Any]]:
     if not GEMINI_API_KEY:
-        raise HTTPException(status_code=503, detail="Le serveur n'a pas encore reçu sa clé GEMINI_API_KEY. Ajoute-la dans les variables d'environnement du serveur.")
+        raise HTTPException(status_code=503, detail="Le serveur n'a pas encore reçu sa clé GEMINI_API_KEY.")
+
     info = TOPICS[chapter]
-    level = {"easy": "facile, nombres simples et consignes courtes", "medium": "moyen, application directe et petite mise en contexte", "hard": "avancé pour une Troisième, plusieurs étapes de raisonnement mais calculs accessibles"}[difficulty]
-    prompt = f'''Tu es un professeur de physique-chimie attentif qui prépare des exercices en français pour des élèves de classe de Troisième au Niger. Sujet : {info['name']}. Niveau : {level}. Génère exactement {count} exercices différents.
+    class_name = "Terminale D" if chapter == "kinematics" else "Troisième"
 
-Réponds uniquement par un tableau JSON valide, sans Markdown, sans texte avant ou après. Chaque objet doit contenir :
-- "question": une consigne courte et claire en français, contextualisée si utile ; ne donne pas la formule finale ni la réponse.
-- "unknown": une seule variable inconnue parmi {info['variables']}.
-- "givens": un objet contenant exactement les deux autres variables de {info['variables']} avec des nombres positifs (pas de texte ni d'unité dans les valeurs).
-- "hint": un indice pédagogique bref qui ne donne pas la réponse.
+    level = {
+        "easy": "facile, nombres simples et consignes courtes",
+        "medium": "moyen, application directe et petite mise en contexte",
+        "hard": "avancé, plusieurs étapes de raisonnement adaptées à la classe"
+    }[difficulty]
 
-Les relations physiques sont : loi d'Ohm U = R × I ; puissance P = U × I ; énergie E = P × t. Choisis les valeurs pour que l'application de la relation soit cohérente, exacte ou avec au plus deux décimales, et adaptée au niveau. Pour la durée t, utilise des secondes. Les unités seront affichées par l'application. Ne génère pas de données négatives, nulles, absurdes ou contradictoires. Varie l'inconnue et le contexte.'''
+    prompt = f'''Tu es un professeur de physique-chimie qui prépare des exercices en français pour des élèves de classe de {class_name} au Niger.
+Sujet : {info['name']}.
+Niveau : {level}.
+Génère exactement {count} exercices différents.
+
+Réponds uniquement par un tableau JSON valide, sans Markdown.
+Chaque objet doit contenir :
+- "question" : une consigne claire en français.
+- "unknown" : une seule variable inconnue parmi {info['variables']}.
+- "givens" : un objet contenant exactement les deux autres variables avec des nombres positifs.
+- "hint" : un indice pédagogique bref.
+
+Relation physique à utiliser : {info['formula']}.
+Respecte les unités du chapitre.
+Les résultats doivent être positifs, exacts ou avec au plus deux décimales.
+Ne génère pas de données négatives, nulles ou absurdes.'''
+
     payload = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
     }
+
     try:
         async with httpx.AsyncClient(timeout=50) as client:
-            response = await client.post(GEMINI_URL, headers={"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}, json=payload)
+            response = await client.post(
+                GEMINI_URL,
+                headers={
+                    "x-goog-api-key": GEMINI_API_KEY,
+                    "Content-Type": "application/json"
+                },
+                json=payload
+            )
+
         if response.status_code >= 400:
-            # Ne pas renvoyer le corps complet susceptible de contenir des détails techniques au client.
-            raise HTTPException(status_code=502, detail=f"Le service Gemini a répondu avec le code {response.status_code}. Vérifie le modèle et les quotas API dans Google AI Studio.")
+            raise HTTPException(
+                status_code=502,
+                detail=f"Le service Gemini a répondu avec le code {response.status_code}. Vérifie le modèle et les quotas API."
+            )
+
         body = response.json()
         parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
         text = "".join(part.get("text", "") for part in parts)
         data = parse_model_json(text)
+
         if not isinstance(data, list):
             raise ValueError("La réponse du modèle n'est pas une liste JSON.")
+
         return data
+
     except HTTPException:
         raise
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError):
-        raise HTTPException(status_code=502, detail="La génération n'a pas abouti. Réessaie ; le service IA peut être temporairement indisponible.")
+        raise HTTPException(
+            status_code=502,
+            detail="La génération n'a pas abouti. Réessaie ; le service IA peut être temporairement indisponible."
+        )
+        
 
 
 def validate_and_prepare(chapter: str, raw: dict[str, Any]) -> dict[str, Any]:
@@ -184,16 +255,42 @@ def validate_and_prepare(chapter: str, raw: dict[str, Any]) -> dict[str, Any]:
     exercise_id = str(uuid.uuid4())
     explanation = formula_explanation(chapter, unknown, givens, answer)
     CHALLENGES[exercise_id] = {"answer": answer, "unit": info["units"][unknown], "explanation": explanation, "created": time.time()}
+    
     return {
         "id": exercise_id,
         "question": question,
         "hint": hint,
         "unknown": unknown,
-        "unknown_label": {"U": "Tension", "R": "Résistance", "I": "Intensité", "P": "Puissance", "E": "Énergie", "t": "Durée"}[unknown],
+        "unknown_label": {
+            "U": "Tension",
+            "R": "Résistance",
+            "I": "Intensité",
+            "P": "Puissance",
+            "E": "Énergie",
+            "t": "Durée",
+            "d": "Distance",
+            "v": "Vitesse"
+        }[unknown],
         "unit": info["units"][unknown],
-        "givens": [{"label": {"U": "Tension", "R": "Résistance", "I": "Intensité", "P": "Puissance", "E": "Énergie", "t": "Durée"}[key], "value": number_text(value), "unit": info["units"][key]} for key, value in givens.items()],
+        "givens": [
+            {
+                "label": {
+                    "U": "Tension",
+                    "R": "Résistance",
+                    "I": "Intensité",
+                    "P": "Puissance",
+                    "E": "Énergie",
+                    "t": "Durée",
+                    "d": "Distance",
+                    "v": "Vitesse"
+                }[key],
+                "value": number_text(value),
+                "unit": info["units"][key]
+            }
+            for key, value in givens.items()
+        ],
     }
-
+    
 
 @app.get("/")
 def root():
