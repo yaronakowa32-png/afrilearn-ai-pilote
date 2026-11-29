@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#102c52">
+<meta name="theme-color"<link rel="manifest" href="./manifest.json"> content="#102c52">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102c52">
@@ -112,7 +112,15 @@
     }
   </style>
 </head>
-<body>
+<body> <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("AfriLearn AI activé"))
+      .catch((error) => console.error("Erreur :", error));
+  });
+}
+</script>
   <header class="top">
     <div class="top-inner">
       <div class="brand">
