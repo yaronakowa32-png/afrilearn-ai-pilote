@@ -331,7 +331,11 @@ if ("serviceWorker" in navigator) {
     answerInput.addEventListener("keydown", event => {
       if (event.key === "Enter" && !checkBtn.disabled) checkBtn.click();
     });
-  </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js");
+}
+</script>
 </body>
   <script>
 if ("serviceWorker" in navigator) {
