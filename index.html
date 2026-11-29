@@ -202,8 +202,8 @@ if ("serviceWorker" in navigator) {
     const checkResult = document.getElementById("checkResult");
 
     let currentExercise = null;
-let totalCorrect = 0;
-let totalChecked = 0;
+let totalCorrect = Number(localStorage.getItem("afrilearn_totalCorrect")) || 0;
+let totalChecked = Number(localStorage.getItem("afrilearn_totalChecked")) || 0;
 
 function updateScore() {
   const scoreText = document.getElementById("scoreText");
@@ -338,6 +338,8 @@ totalChecked++;
 if (result.correct) {
   totalCorrect++;
 }
+        localStorage.setItem("afrilearn_totalCorrect", totalCorrect);
+localStorage.setItem("afrilearn_totalChecked", totalChecked);
 updateScore();
 
 checkResult.className = "result " + (result.correct ? "good" : "bad");
