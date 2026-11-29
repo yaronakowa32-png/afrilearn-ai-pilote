@@ -1,0 +1,21 @@
+
+{
+  "name": "AfriLearn AI",
+  "short_name": "AfriLearn",
+  "description": "Ton coach intelligent de Physique-Chimie",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f7fc",
+  "theme_color": "#102c52",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
