@@ -182,6 +182,13 @@ Chaque objet doit contenir :
 
 Relation physique à utiliser : {info['formula']}.
 Respecte les unités du chapitre.
+
+Si le sujet est la cinématique (kinematics), respecte obligatoirement :
+- distance en mètres (m),
+- vitesse en mètres par seconde (m/s),
+- durée en secondes (s).
+Les valeurs numériques dans la question doivent correspondre exactement aux valeurs de givens.
+N'utilise jamais km/h ou heures dans la question pour ce chapitre.
 Les résultats doivent être positifs, exacts ou avec au plus deux décimales.
 Ne génère pas de données négatives, nulles ou absurdes.'''
 
